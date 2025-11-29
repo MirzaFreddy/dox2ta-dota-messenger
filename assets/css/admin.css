@@ -1,0 +1,107 @@
+/* Admin modal + table tweaks */
+.dm-admin-modal-open {
+  overflow: hidden;
+}
+
+.dm-admin-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: grid;
+  place-items: center;
+}
+.dm-admin-modal[hidden] {
+  display: none !important;
+}
+.dm-admin-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 12, 24, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+.dm-admin-dialog {
+  position: relative;
+  margin: 0;
+  width: min(720px, calc(100% - 32px));
+  max-height: 90vh;
+  overflow: auto;
+  border-radius: 14px;
+  background: #0b1220;
+  color: #e7e7e7;
+  border: 1px solid #213055;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  transform: translateY(10px) scale(0.98);
+  opacity: 0;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.dm-admin-modal.is-open .dm-admin-backdrop {
+  opacity: 1;
+}
+.dm-admin-modal.is-open .dm-admin-dialog {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.dm-admin-close {
+  position: absolute;
+  inset-inline-end: 10px;
+  top: 10px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: #111a33;
+  color: #e7e7e7;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.dm-admin-close:hover {
+  filter: brightness(1.1);
+}
+
+.dm-admin-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid #213055;
+}
+.dm-admin-hero {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid #213055;
+}
+.dm-admin-meta {
+  min-width: 0;
+}
+.dm-admin-name {
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+.dm-admin-sub {
+  opacity: 0.8;
+  font-size: 0.9rem;
+}
+.dm-admin-body {
+  padding: 16px;
+  font-size: 1rem;
+  line-height: 1.9;
+  color: #d6e1ff;
+  white-space: pre-wrap;
+}
+
+/* Admin table column compact */
+.column-dm_preview {
+  width: 80px;
+}
+.column-dm_hero {
+  width: 160px;
+}
