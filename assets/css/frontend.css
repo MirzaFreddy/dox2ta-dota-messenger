@@ -208,6 +208,11 @@
 .dox2ta-dm .dm-feedback {
   min-height: 22px;
   font-size: 0.95rem;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0;
 }
 
 /* Browse grid (list all in 3 columns) */
@@ -221,10 +226,18 @@
   max-width: calc(4 * var(--dm-card-w) + 3 * var(--dm-gap));
   margin-inline: auto;
   width: 100%;
+  /* Sticky header: stick to top when scrolling */
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding-top: 4px;
+  padding-bottom: 4px;
 }
 .dox2ta-dm.dox2ta-dm-browse .dm-browse-search {
   flex: 1 1 auto;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.28);
   color: #fff;
   padding: 10px 12px;
@@ -254,6 +267,18 @@
   grid-template-columns: repeat(4, var(--dm-card-w));
   gap: var(--dm-gap);
   justify-content: center; /* center 4 fixed columns */
+  /* Fixed height with internal scroll */
+  height: 65vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  /* Padding to prevent scaled cards from overflowing */
+  padding: 5px;
+}
+
+/* Hide scrollbar for internal scroll */
+.dox2ta-dm.dox2ta-dm-browse .dm-browse-grid::-webkit-scrollbar {
+  display: none;
 }
 /* Lazy-load spinner and sentinel */
 .dox2ta-dm.dox2ta-dm-browse .dm-browse-spinner {
@@ -269,7 +294,7 @@
 .dox2ta-dm.dox2ta-dm-browse .dm-browse-sentinel {
   height: 1px;
 }
-@media (max-width: 1024px) {
+@media (max-width: 1120px) {
   .dox2ta-dm.dox2ta-dm-browse .dm-browse-grid {
     grid-template-columns: repeat(3, var(--dm-card-w));
   }
@@ -277,12 +302,23 @@
     max-width: calc(3 * var(--dm-card-w) + 2 * var(--dm-gap));
   }
 }
-@media (max-width: 640px) {
+@media (max-width: 850px) {
   .dox2ta-dm.dox2ta-dm-browse .dm-browse-grid {
-    grid-template-columns: var(--dm-card-w);
+    grid-template-columns: repeat(2, var(--dm-card-w));
   }
   .dox2ta-dm.dox2ta-dm-browse .dm-browse-head {
-    max-width: var(--dm-card-w);
+    max-width: calc(2 * var(--dm-card-w) + var(--dm-gap));
+  }
+}
+@media (max-width: 640px) {
+  .dox2ta-dm.dox2ta-dm-browse .dm-browse-grid {
+    grid-template-columns: 1fr;
+    width: 100%;
+    max-width: none;
+  }
+  .dox2ta-dm.dox2ta-dm-browse .dm-browse-head {
+    max-width: none;
+    width: 100%;
   }
 }
 
@@ -303,6 +339,13 @@
   padding-bottom: 6px; /* prevent hover lift cropping */
 }
 
+/* Mobile and tablet: add right padding to keep first card away from screen edge */
+@media (max-width: 1024px) {
+  .dox2ta-dm .dm-track {
+    padding-right: 10px;
+  }
+}
+
 .dox2ta-dm .dm-track > .dm-animate {
   display: flex;
   flex-wrap: nowrap;
@@ -315,11 +358,6 @@
 /* CSS marquee: wrapper animates from 50% to 0 so the duplicate half replaces the first half seamlessly (right-to-left) */
 .dox2ta-dm .dm-track > .dm-animate.is-marquee {
   animation: dm-marquee-50 var(--dm-duration, 30s) linear infinite;
-}
-
-/* Pause marquee when hovering the slider */
-.dox2ta-dm .dm-track:hover > .dm-animate.is-marquee {
-  animation-play-state: paused;
 }
 
 /* Skeleton should not animate - just fill the screen */
@@ -960,4 +998,65 @@
 .dox2ta-dm.dox2ta-dm-slider-only .dox2ta-dm-slider {
   border-top: none;
   padding-top: 0;
+}
+
+/* Mobile optimizations: show ~2.5–3 cards per viewport width and enable touch scroll */
+@media (max-width: 768px) {
+  .dox2ta-dm .dm-card {
+    min-width: 230px;
+    max-width: 230px;
+  }
+
+  .dox2ta-dm .dm-track.dm-track-scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .dox2ta-dm .dm-track.dm-track-scroll::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Form responsiveness for tablet and mobile: prevent overflow */
+@media (max-width: 1024px) {
+  .dox2ta-dm {
+    margin: 16px;
+    padding: 12px;
+  }
+
+  .dox2ta-dm .dox2ta-dm-form {
+    gap: 8px;
+  }
+
+  .dox2ta-dm .dox2ta-dm-form input,
+  .dox2ta-dm .dox2ta-dm-form textarea,
+  .dox2ta-dm .dox2ta-dm-form .dm-hero-input {
+    padding: 10px 12px;
+  }
+
+  .dox2ta-dm .dox2ta-dm-form textarea {
+    min-height: 90px;
+  }
+}
+
+@media (max-width: 640px) {
+  .dox2ta-dm {
+    margin: 12px;
+    padding: 10px;
+  }
+
+  .dox2ta-dm .dox2ta-dm-form {
+    gap: 6px;
+  }
+
+  .dox2ta-dm .dox2ta-dm-form input,
+  .dox2ta-dm .dox2ta-dm-form textarea,
+  .dox2ta-dm .dox2ta-dm-form .dm-hero-input {
+    padding: 8px 10px;
+  }
+
+  .dox2ta-dm .dox2ta-dm-form textarea {
+    min-height: 80px;
+  }
 }

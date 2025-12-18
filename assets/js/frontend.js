@@ -72,26 +72,26 @@
       modal.className = "dm-modal";
       modal.setAttribute("hidden", "");
       modal.innerHTML = `
-        <div class="dm-backdrop"></div>
-        <div class="dm-dialog" role="dialog" aria-modal="true" aria-labelledby="dmModalTitle">
-          <button type="button" class="dm-close" aria-label="Close">×</button>
-          <div class="dm-head">
-            <img class="dm-hero" alt="" />
-            <div class="dm-meta">
-              <div class="dm-name" id="dmModalTitle"></div>
-              <div class="dm-sub"></div>
+          <div class="dm-backdrop"></div>
+          <div class="dm-dialog" role="dialog" aria-modal="true" aria-labelledby="dmModalTitle">
+            <button type="button" class="dm-close" aria-label="Close">×</button>
+            <div class="dm-head">
+              <img class="dm-hero" alt="" />
+              <div class="dm-meta">
+                <div class="dm-name" id="dmModalTitle"></div>
+                <div class="dm-sub"></div>
+              </div>
             </div>
-          </div>
-          <div class="dm-body"></div>
-          <div class="dm-toolbar">
-            <button class="dm-tool dm-copy" type="button">کپی متن</button>
-            <div class="dm-toolbar-card" style="margin-inline-start:auto">
-              <button class="dm-vote dm-vote-up" type="button" data-modal>+</button>
-              <span class="dm-score dm-score-modal">0</span>
-              <button class="dm-vote dm-vote-down" type="button" data-modal>−</button>
+            <div class="dm-body"></div>
+            <div class="dm-toolbar">
+              <button class="dm-tool dm-copy" type="button">کپی متن</button>
+              <div class="dm-toolbar-card" style="margin-inline-start:auto">
+                <button class="dm-vote dm-vote-up" type="button" data-modal>+</button>
+                <span class="dm-score dm-score-modal">0</span>
+                <button class="dm-vote dm-vote-down" type="button" data-modal>−</button>
+              </div>
             </div>
-          </div>
-        </div>`;
+          </div>`;
       document.body.appendChild(modal);
     }
 
@@ -360,6 +360,8 @@
 
     // Slider (CSS marquee loop, constant speed)
     const speed = 70; // px per second
+    const isMobileViewport =
+      window.matchMedia && window.matchMedia("(max-width: 768px)").matches;
 
     // Map hero image URLs and proxy externals to avoid CORS/taint
     function mapHeroImg(url) {
@@ -619,6 +621,12 @@
       wrapper.appendChild(seq);
       track.appendChild(wrapper);
 
+      if (isMobileViewport) {
+        // On mobile: no marquee cloning, use native horizontal scroll (CSS adds touch scrolling)
+        track.classList.add("dm-track-scroll");
+        return;
+      }
+
       topUpToWidth();
       // Create duplicate sequence and enable CSS marquee
       const cloneRef = seq.cloneNode(true);
@@ -835,15 +843,8 @@
       let cacheItems = [];
       let filteredItems = [];
       let renderedCount = 0;
-      const pageSize = 30;
-      const spinner = h(
-        "div",
-        { class: "dm-browse-spinner", hidden: true },
-        ""
-      );
+      const pageSize = 10; // Load 10 cards at a time
       const sentinel = h("div", { class: "dm-browse-sentinel" });
-      browseGrid.after(spinner);
-      spinner.after(sentinel);
 
       const clearGrid = () => {
         browseGrid.innerHTML = "";
@@ -860,45 +861,56 @@
         }
         browseGrid.appendChild(frag);
         renderedCount = end;
+
+        // Move sentinel to end of grid for next batch
+        if (sentinel.parentNode) {
+          sentinel.remove();
+        }
+        browseGrid.appendChild(sentinel);
+
+        // Update feedback
         if (browseFeedback) {
-          if (list.length === 0) {
-            browseFeedback.textContent = "موردی یافت نشد.";
+          if (renderedCount >= list.length) {
+            browseFeedback.textContent = "به انتهای لیست رسیدید";
           } else {
-            browseFeedback.textContent = `نمایش ${renderedCount} از ${list.length}`;
+            browseFeedback.textContent = "";
           }
         }
         return renderedCount < list.length;
       };
 
-      const showSpinner = (v) => {
-        spinner.hidden = !v;
-      };
-
       const onIntersect = (entries) => {
         const entry = entries[0];
         if (!entry || !entry.isIntersecting) return;
+        // Load next page without showing spinner
         const more = renderNextPage();
-        showSpinner(more);
-        if (!more) sentinel.remove();
+        if (!more) {
+          // All items loaded, disconnect observer
+          io.disconnect();
+          if (browseFeedback) {
+            browseFeedback.textContent = "به انتهای لیست رسیدید";
+          }
+        }
       };
       const io = new IntersectionObserver(onIntersect, { rootMargin: "200px" });
-      io.observe(sentinel);
 
       const loadAll = () => {
         // Initial skeleton cards instead of empty
         renderBrowseSkeleton(12);
-        showSpinner(false);
         fetchJSON(Dox2TADotaMessenger.rest.root + "latest?limit=1000")
           .then((data) => {
             cacheItems = (data && data.items) || [];
             filteredItems = [];
             clearGrid();
             const more = renderNextPage();
-            showSpinner(more);
-            if (!more) io.disconnect();
+            if (more) {
+              // Start observing sentinel for infinite scroll
+              io.observe(sentinel);
+            } else {
+              io.disconnect();
+            }
           })
           .catch(() => {
-            showSpinner(false);
             if (browseFeedback)
               browseFeedback.textContent = "خطا در دریافت داده‌ها.";
           });
@@ -919,16 +931,16 @@
         try {
           io.disconnect();
         } catch (e) {}
+        clearGrid();
         const more = renderNextPage();
-        showSpinner(more);
-        if (more) io.observe(sentinel);
+        if (more) {
+          io.observe(sentinel);
+        } else {
+          io.disconnect();
+        }
+        // Remove feedback display
         if (browseFeedback) {
-          if ((filteredItems.length || 0) === 0 && q) {
-            browseFeedback.textContent = "موردی یافت نشد.";
-          } else {
-            const total = filteredItems.length || 0 || cacheItems.length;
-            browseFeedback.textContent = `نمایش ${renderedCount} از ${total}`;
-          }
+          browseFeedback.textContent = "";
         }
       };
 

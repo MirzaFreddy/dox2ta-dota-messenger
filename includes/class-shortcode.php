@@ -145,7 +145,11 @@ class Shortcode {
         <div class="dox2ta-dm dox2ta-dm-browse" dir="rtl">
             <div class="dm-browse-head">
                 <input type="text" class="dm-browse-search" placeholder="<?php echo esc_attr__('جستجو بر اساس نام فرستنده', 'dox2ta-dota-messenger'); ?>" />
-                <button type="button" class="dm-browse-btn"><?php echo esc_html__('جستجو', 'dox2ta-dota-messenger'); ?></button>
+                <button type="button" class="dm-browse-btn" aria-label="جستجو">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M21 21L15 15M17 10C17 13.866 13.866 17 10 17C6.13401 17 3 13.866 3 10C3 6.13401 6.13401 3 10 3C13.866 3 17 6.13401 17 10Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
             </div>
             <div class="dm-browse-grid" aria-live="polite"></div>
             <div class="dm-feedback" role="status" aria-live="polite"></div>
